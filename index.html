@@ -1,47 +1,204 @@
-# create a playable HTML game file
-from pathlib import Path
-p=Path("/mnt/data/education_games.html")
-html=r"""<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Education Games</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:linear-gradient(#69c8ff,#e9f7ff);color:#12264b}header{padding:16px;background:#173d83;color:white;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}h1{margin:0;font-size:25px}button,select,input{font:inherit;border:0;border-radius:12px;padding:10px;cursor:pointer}button{background:#ffbd25;color:#172b55;font-weight:800;box-shadow:0 3px #bb7a00}main{max-width:1050px;margin:auto;padding:16px}.subjects,.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:16px 0}.tile,.panel{background:white;border:3px solid #8ab9ff;border-radius:18px;padding:16px;box-shadow:0 5px 12px #245b9230}.tile{font-size:18px;text-align:center;cursor:pointer}.tile:hover{transform:translateY(-2px)}.panel{min-height:220px}.hidden{display:none}.coins{font-weight:bold;color:#ffd34e}.small{font-size:13px;color:#50627f}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.field{padding:10px;border:2px solid #b4c9e8}#question{font-size:22px;font-weight:800;margin:15px 0}#answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.avatar{font-size:70px;text-align:center}footer{text-align:center;padding:20px;color:#4c6382}
-</style>
-<header><div><h1>🎓 EDUCATION GAMES</h1><div>Belajar • Bermain • Jadi Juara</div></div><div>🪙 <span id="coins">100</span> koin | ⭐ Level <span id="level">1</span></div></header>
-<main>
-<section class="panel"><h2>📚 Pilih pelajaran</h2><div class="subjects" id="subjects"></div><div class="small">Jawab benar untuk mendapatkan koin. Pilih tombol “Soal cepat” kapan saja!</div><button onclick="startQuiz()">❓ Soal cepat (+koin)</button></section>
-<h2>🎮 Mode permainan</h2><div class="modes">
-<div class="tile" onclick="football()">⚽<h3>Football Manager</h3><small>Bangun klub & skuad</small></div>
-<div class="tile" onclick="blaster()">🔫<h3>Blaster Shot</h3><small>Target latihan arcade</small></div>
-<div class="tile" onclick="racing()">🏎️<h3>Car Racing</h3><small>Balapan mini</small></div>
-<div class="tile" onclick="avatar()">🧑‍🎨<h3>Avatar</h3><small>Custom karakter</small></div>
-</div><section class="panel" id="game"><h2>Selamat datang!</h2><p>Pilih pelajaran atau mode permainan di atas untuk mulai.</p></section>
-</main><footer>Prototype Education Games • Mini-game 2D interaktif untuk demo</footer>
-<script>
-let coins=100,level=1,subject="IPAS",qIndex=0,club="Harmoni FC",players=[],car=0;
-const bank={
-"IPAS":[["Planet tempat kita tinggal?","Bumi","Mars","Venus",0],["Bagian tumbuhan yang menyerap air?","Akar","Daun","Bunga",0]],
-"PAI":[["Rukun Islam berjumlah?","5","6","4",0],["Kitab suci umat Islam?","Al-Qur'an","Taurat","Injil",0]],
-"Bahasa Inggris":[["Arti 'book'?","Buku","Meja","Pintu",0],["Bahasa Inggris 'apel'?","Apple","Orange","Grape",0]],
-"Bahasa Arab":[["Bahasa Arab 'kitab/buku'?","كتاب","قلم","باب",0],["Arti سلام؟","Damai","Rumah","Air",0]],
-"Matematika":[["7 × 8 = ?","56","54","64",0],["25 + 17 = ?","42","41","43",0]],
-"Tahfiz":[["Surah pembuka Al-Qur'an?","Al-Fatihah","Al-Ikhlas","An-Nas",0],["Surah terpendek?","Al-Kautsar","Al-Baqarah","Yasin",0]],
-"Bahasa Indonesia":[["Antonim 'tinggi'?","Rendah","Besar","Panjang",0],["Kata benda disebut?","Nomina","Verba","Adjektiva",0]],
-"Pancasila":[["Lambang sila ke-3?","Pohon beringin","Bintang","Rantai",0],["Dasar negara Indonesia?","Pancasila","UUD saja","Bhinneka",0]],
-"Bahasa Sunda":[["Arti ' punten '?","Permisi","Terima kasih","Selamat",0],["Arti ' hatur nuhun '?","Terima kasih","Maaf","Silakan",0]]
-};
-function upd(){document.getElementById('coins').textContent=coins;document.getElementById('level').textContent=level}
-document.getElementById('subjects').innerHTML=Object.keys(bank).map(s=>`<button class="tile" onclick="subject='${s}';startQuiz()">${s}</button>`).join('');
-function panel(html){document.getElementById('game').innerHTML=html}
-function startQuiz(){let arr=bank[subject]||bank.IPAS;let q=arr[qIndex++%arr.length];panel(`<h2>🧠 Kuis: ${subject}</h2><div id="question">${q[0]}</div><div id="answers">${q.slice(1,4).map((a,i)=>`<button onclick="answer(${i},${q[4]})">${a}</button>`).join('')}</div><p id="feedback"></p><button onclick="startQuiz()">Soal berikutnya</button>`)}
-function answer(i,correct){let f=document.getElementById('feedback');if(i===correct){coins+=20;level=Math.floor(coins/100)+1;f.innerHTML="✅ Benar! +20 koin";}else f.innerHTML="Belum tepat. Coba soal berikutnya ya.";upd();document.querySelectorAll('#answers button').forEach(b=>b.disabled=true)}
-function football(){panel(`<h2>⚽ Football Manager</h2><label>Nama klub: <input class="field" id="clubname" value="${club}"></label><button onclick="club=document.getElementById('clubname').value;renderClub()">Buat klub</button><div id="clubarea"></div>`);renderClub()}
-function renderClub(){let area=document.getElementById('clubarea');if(!area)return;area.innerHTML=`<h3>${club} | OVR ${players.length?Math.round(players.reduce((a,b)=>a+b.ovr,0)/players.length):60}</h3><p>Skuad demo (pemain fiksi, rating OVR):</p>${players.map(p=>p.name+' — '+p.ovr).join('<br>')}<hr><button onclick="buyPlayer()">Beli pemain (75 koin)</button><button onclick="match()">Main pertandingan</button><p id="matchout">Musim demo: lawan 34 klub fiksi. Pilih taktik sebelum pertandingan.</p><select id="tactic"><option>Bertahan</option><option selected>Seimbang</option><option>Menyerang</option></select><select id="formation"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option></select>`}
-function buyPlayer(){if(coins<75){alert('Koin belum cukup. Jawab kuis dulu!');return}coins-=75;players.push({name:['R. Silvado','K. Mbappex','L. Messini','N. Jr.','A. Haalandor'][players.length%5],ovr:68+Math.floor(Math.random()*25});upd();renderClub()}
-function match(){let t=document.getElementById('tactic').value;let win=Math.random()>.48;coins+=win?30:10;upd();document.getElementById('matchout').innerHTML=`Pertandingan simulasi • ${t} • ${win?'MENANG 🏆':'SERI/KALAH'} • hadiah ${win?30:10} koin. (34 klub fiksi di musim penuh)`}
-function blaster(){panel(`<h2>🔫 Blaster Shot — target practice</h2><p>Temukan jawaban tepat untuk “2 + 3”.</p><button onclick="coins+=10;upd();this.parentElement.querySelector('p').innerText='🎯 Bullseye! +10 koin';">🎯 Tembak target jawaban 5 (+10)</button><button onclick="startQuiz()">Kuis untuk koin</button><p>Demo arcade aman: target berbentuk papan, bukan karakter.</p>`)}
-function racing(){panel(`<h2>🏎️ Car Racing</h2><p>Pilih mobil demo dan upgrade.</p><select id="car"><option>Comet — Balance</option><option>Vortex — Speed</option><option>Ranger — Handling</option></select><p>Upgrade: ${car} level</p><button onclick="if(coins>=40){coins-=40;car++;upd();this.innerText='Upgrade sukses! Level '+car}else alert('Koin kurang!')">Upgrade ban / spoiler (40 koin)</button><button onclick="coins+=25;upd();alert('Finish! +25 koin')">Mulai balapan mini (+25)</button>`)}
-function avatar(){panel(`<h2>🧑‍🎨 Avatar Studio 3D-style</h2><div class="avatar" id="av">🧑🏻‍🎤</div><div class="row"><button onclick="avchange('🧑🏻‍🎤')">Kulit 1</button><button onclick="avchange('🧑🏽‍🎤')">Kulit 2</button><button onclick="avchange('🧑🏿‍🎤')">Kulit 3</button><button onclick="avchange('👟')">Sepatu</button><button onclick="avchange('🧢')">Topi</button><button onclick="avchange('🧥')">Jaket</button></div><p>Preview karakter; kustomisasi 3D penuh bisa dikembangkan pada versi engine game.</p>`)}
-function avchange(x){document.getElementById('av').textContent=x}
-upd();
-</script></html>"""
-p.write_text(html,encoding="utf-8")
-print("Game prototype created:",p)
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Education Games 3D</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    body { background: #111216; color: #f1f5f9; font-family: sans-serif; margin: 0; }
+    .rbx-card { background: #1c1f27; border: 1px solid #2a2e39; border-radius: 12px; }
+    .rbx-btn { background: #00b06f; color: #fff; font-weight: 700; border-radius: 10px; }
+    .rbx-btn:hover { background: #00c87e; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOPBAR GAYA ROBLOX -->
+  <header class="h-14 bg-[#191b22] border-b border-[#2a2e39] px-4 flex items-center justify-between">
+    <div class="font-black text-lg">Education <span class="text-[#00b06f]">Games</span></div>
+    <div class="flex items-center gap-3">
+      <button onclick="openQuiz()" class="px-3 py-1.5 rounded-full bg-indigo-600 text-xs font-bold">❓ Jawab Soal</button>
+      <div class="px-3 py-1 rounded-full bg-amber-500 text-slate-900 font-extrabold text-xs">🪙 <span id="coins">350</span></div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="max-w-6xl w-full mx-auto p-4 space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+      <div class="md:col-span-8 rbx-card p-6 space-y-3">
+        <span class="text-xs font-bold text-emerald-400">ROBLOX-STYLE EDUCATION UNIVERSE</span>
+        <h1 class="text-2xl md:text-3xl font-black">Belajar Cerdas, Menang di Game 3D!</h1>
+        <p class="text-sm text-slate-400">Jawab kuis 9 mapel (IPAS, PAI, Inggris, Arab, Matematika, Tahfiz, Indonesia, Pancasila, Sunda) untuk kumpulkan koin!</p>
+        <div class="flex gap-2">
+          <button onclick="openQuiz()" class="rbx-btn px-4 py-2 text-sm">🎓 Mulai Kuis</button>
+          <button onclick="start3D('football')" class="px-4 py-2 rounded-xl bg-[#2a2f3d] text-sm font-bold">⚽ Football 3D</button>
+        </div>
+      </div>
+      <!-- PREVIEW AVATAR 3D -->
+      <div class="md:col-span-4 rbx-card p-3">
+        <div class="text-xs font-bold text-slate-400 mb-2">Avatar 3D (Putar Otomatis)</div>
+        <div id="avatar-box" class="w-full h-48 rounded-xl overflow-hidden bg-[#161922]"></div>
+      </div>
+    </div>
+
+    <!-- PILIHAN GAME 3D -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <button onclick="start3D('football')" class="rbx-card p-4 text-left hover:border-emerald-500">
+        <div class="text-3xl">⚽</div>
+        <div class="font-bold mt-2">Football Manager</div>
+        <div class="text-xs text-slate-400">Stadion 3D & Formasi</div>
+      </button>
+      <button onclick="start3D('blaster')" class="rbx-card p-4 text-left hover:border-orange-500">
+        <div class="text-3xl">🔫</div>
+        <div class="font-bold mt-2">Blaster Shot</div>
+        <div class="text-xs text-slate-400">Stealth & Tembak</div>
+      </button>
+      <button onclick="start3D('car')" class="rbx-card p-4 text-left hover:border-blue-500">
+        <div class="text-3xl">🏎️</div>
+        <div class="font-bold mt-2">Car Racing</div>
+        <div class="text-xs text-slate-400">Sirkuit Tikungan 3D</div>
+      </button>
+      <button onclick="start3D('moto')" class="rbx-card p-4 text-left hover:border-red-500">
+        <div class="text-3xl">🏍️</div>
+        <div class="font-bold mt-2">Moto GP</div>
+        <div class="text-xs text-slate-400">Balap Motor 3D</div>
+      </button>
+    </div>
+
+    <!-- AREA CANVAS GAME 3D -->
+    <div id="game-panel" class="hidden rbx-card p-4 space-y-2">
+      <div class="flex justify-between items-center">
+        <h2 id="game-title" class="font-bold text-sm">Arena 3D</h2>
+        <button onclick="close3D()" class="text-xs px-3 py-1 rounded bg-rose-600 font-bold">Tutup</button>
+      </div>
+      <div id="game-canvas" class="w-full h-72 rounded-xl overflow-hidden bg-[#0f172a]"></div>
+    </div>
+  </main>
+
+  <!-- MODAL KUIS -->
+  <div id="quiz-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4">
+    <div class="rbx-card p-5 w-full max-w-md space-y-4">
+      <div class="flex justify-between items-center">
+        <span class="font-extrabold">🎓 Kuis Cepat</span>
+        <button onclick="closeQuiz()" class="text-slate-400">✕</button>
+      </div>
+      <div id="quiz-body" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- AUDIO MP3 (Ganti src dengan path file MP3 milikmu) -->
+  <audio id="siuu-audio" src="ronaldo siuu - QuickSounds.com.mp3"></audio>
+
+  <script>
+    let coins = 350;
+    const soal = [
+      { q: 'IPAS: Proses tumbuhan membuat makanan dengan cahaya matahari disebut...', a: ['Fotosintesis', 'Respirasi', 'Transpirasi'], c: 0 },
+      { q: 'Matematika: Hasil dari 12 × 12 adalah...', a: ['124', '144', '164'], c: 1 },
+      { q: 'PAI: Rukun Islam yang pertama adalah...', a: ['Salat', 'Syahadat', 'Puasa'], c: 1 },
+      { q: 'B. Inggris: Past tense of "go" is...', a: ['Goed', 'Went', 'Gone'], c: 1 },
+      { q: 'B. Sunda: Basa Indonesia tina kecap "Cai" nyaéta...', a: ['Api', 'Air', 'Angin'], c: 1 }
+    ];
+
+    // 1. RENDER AVATAR 3D ROBLOX
+    (function initAvatar() {
+      const box = document.getElementById('avatar-box');
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x161922);
+      const cam = new THREE.PerspectiveCamera(45, box.clientWidth / box.clientHeight, 0.1, 50);
+      cam.position.set(0, 1.8, 4.5);
+      const ren = new THREE.WebGLRenderer({ antialias: true });
+      ren.setSize(box.clientWidth, box.clientHeight);
+      box.appendChild(ren.domElement);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+
+      const avatar = new THREE.Group();
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), new THREE.MeshStandardMaterial({ color: 0xf5cba7 }));
+      head.position.y = 2.1;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.2, 0.6), new THREE.MeshStandardMaterial({ color: 0x2563eb }));
+      body.position.y = 1.05;
+      const legs = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.9, 0.55), new THREE.MeshStandardMaterial({ color: 0x1e3a8a }));
+      legs.position.y = 0.0;
+      avatar.add(head, body, legs);
+      scene.add(avatar);
+
+      function loop() {
+        requestAnimationFrame(loop);
+        avatar.rotation.y += 0.015;
+        ren.render(scene, cam);
+      }
+      loop();
+    })();
+
+    // 2. SISTEM KUIS + SOUND EFFECT MP3
+    let qIdx = 0, score = 0;
+    function openQuiz() {
+      qIdx = 0; score = 0;
+      document.getElementById('quiz-modal').classList.remove('hidden');
+      renderSoal();
+    }
+    function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+    function renderSoal() {
+      const body = document.getElementById('quiz-body');
+      if (qIdx >= soal.length) {
+        const earned = score * 20;
+        coins += earned;
+        document.getElementById('coins').textContent = coins;
+        if (score >= 4) document.getElementById('siuu-audio').play().catch(() => {});
+        body.innerHTML = `<p class="text-sm font-bold">Selesai! Benar ${score}/${soal.length} (+${earned} Koin)</p>
+          <button onclick="closeQuiz()" class="rbx-btn w-full py-2 text-xs">Tutup</button>`;
+        return;
+      }
+      const item = soal[qIdx];
+      body.innerHTML = `<p class="text-sm font-semibold">${item.q}</p>` +
+        item.a.map((opt, i) => `<button onclick="jawab(${i})" class="w-full text-left p-2.5 rounded-lg bg-[#111216] hover:bg-[#232732] text-xs">${opt}</button>`).join('');
+    }
+    function jawab(i) {
+      if (i === soal[qIdx].c) score++;
+      qIdx++;
+      renderSoal();
+    }
+
+    // 3. DEMO ARENA GAME 3D
+    let gameAnim = null, gameRen = null;
+    function close3D() {
+      if (gameAnim) cancelAnimationFrame(gameAnim);
+      if (gameRen) gameRen.dispose();
+      document.getElementById('game-panel').classList.add('hidden');
+    }
+    function start3D(mode) {
+      close3D();
+      document.getElementById('game-panel').classList.remove('hidden');
+      document.getElementById('game-title').textContent = 'Mode 3D: ' + mode.toUpperCase();
+      const box = document.getElementById('game-canvas');
+      box.innerHTML = '';
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0b1220);
+      const cam = new THREE.PerspectiveCamera(50, box.clientWidth / box.clientHeight, 0.1, 100);
+      cam.position.set(0, 6, 10); cam.lookAt(0, 0, 0);
+      gameRen = new THREE.WebGLRenderer({ antialias: true });
+      gameRen.setSize(box.clientWidth, box.clientHeight);
+      box.appendChild(gameRen.domElement);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 14), new THREE.MeshStandardMaterial({ color: mode === 'football' ? 0x16a34a : 0x334155 }));
+      floor.rotation.x = -Math.PI / 2;
+      scene.add(floor);
+      const obj = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.8, 2.2), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+      obj.position.y = 0.5;
+      scene.add(obj);
+
+      let t = 0;
+      function loop() {
+        gameAnim = requestAnimationFrame(loop);
+        t += 0.03;
+        obj.position.x = Math.sin(t) * 4;
+        obj.rotation.y = t;
+        gameRen.render(scene, cam);
+      }
+      loop();
+    }
+  </script>
+</body>
+</html>
