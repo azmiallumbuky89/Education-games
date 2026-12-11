@@ -2,203 +2,595 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Education Games 3D</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
-    body { background: #111216; color: #f1f5f9; font-family: sans-serif; margin: 0; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #111216; color: #f1f5f9; margin: 0; }
     .rbx-card { background: #1c1f27; border: 1px solid #2a2e39; border-radius: 12px; }
     .rbx-btn { background: #00b06f; color: #fff; font-weight: 700; border-radius: 10px; }
     .rbx-btn:hover { background: #00c87e; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; font-weight: 600; font-size: 14px; color: #94a3b8; cursor: pointer; }
+    .nav-item:hover, .nav-item.active { background: #2d3342; color: #fff; }
+    .pitch-slot { position: absolute; transform: translate(-50%, -50%); cursor: pointer; text-align: center; }
+    .touch-btn { user-select: none; touch-action: none; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOPBAR GAYA ROBLOX -->
-  <header class="h-14 bg-[#191b22] border-b border-[#2a2e39] px-4 flex items-center justify-between">
-    <div class="font-black text-lg">Education <span class="text-[#00b06f]">Games</span></div>
-    <div class="flex items-center gap-3">
+  <!-- TOPBAR ROBLOX -->
+  <header class="sticky top-0 z-40 h-14 bg-[#191b22] border-b border-[#2a2e39] px-4 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <button onclick="document.getElementById('sb').classList.toggle('-translate-x-full')" class="md:hidden p-2 rounded-lg bg-[#232732]">☰</button>
+      <div onclick="go('home')" class="font-black text-lg cursor-pointer">Education <span class="text-[#00b06f]">Games</span></div>
+    </div>
+    <div class="flex items-center gap-2">
       <button onclick="openQuiz()" class="px-3 py-1.5 rounded-full bg-indigo-600 text-xs font-bold">❓ Jawab Soal</button>
-      <div class="px-3 py-1 rounded-full bg-amber-500 text-slate-900 font-extrabold text-xs">🪙 <span id="coins">350</span></div>
+      <div onclick="openQuiz()" class="px-3 py-1 rounded-full bg-amber-500 text-slate-900 font-extrabold text-xs cursor-pointer">🪙 <span id="ui-coins">350</span></div>
+      <button id="btn-mute" onclick="state.muted=!state.muted;save()" class="p-2 rounded-full bg-[#232732] text-xs">🔊</button>
     </div>
   </header>
 
-  <!-- KONTEN UTAMA -->
-  <main class="max-w-6xl w-full mx-auto p-4 space-y-6">
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-      <div class="md:col-span-8 rbx-card p-6 space-y-3">
-        <span class="text-xs font-bold text-emerald-400">ROBLOX-STYLE EDUCATION UNIVERSE</span>
-        <h1 class="text-2xl md:text-3xl font-black">Belajar Cerdas, Menang di Game 3D!</h1>
-        <p class="text-sm text-slate-400">Jawab kuis 9 mapel (IPAS, PAI, Inggris, Arab, Matematika, Tahfiz, Indonesia, Pancasila, Sunda) untuk kumpulkan koin!</p>
-        <div class="flex gap-2">
-          <button onclick="openQuiz()" class="rbx-btn px-4 py-2 text-sm">🎓 Mulai Kuis</button>
-          <button onclick="start3D('football')" class="px-4 py-2 rounded-xl bg-[#2a2f3d] text-sm font-bold">⚽ Football 3D</button>
-        </div>
-      </div>
-      <!-- PREVIEW AVATAR 3D -->
-      <div class="md:col-span-4 rbx-card p-3">
-        <div class="text-xs font-bold text-slate-400 mb-2">Avatar 3D (Putar Otomatis)</div>
-        <div id="avatar-box" class="w-full h-48 rounded-xl overflow-hidden bg-[#161922]"></div>
-      </div>
-    </div>
+  <div class="flex flex-1 relative">
+    <!-- SIDEBAR ROBLOX -->
+    <aside id="sb" class="fixed md:static inset-y-0 left-0 z-30 w-56 bg-[#191b22] border-r border-[#2a2e39] p-3 flex flex-col gap-1 transform -translate-x-full md:translate-x-0 transition-transform pt-16 md:pt-3">
+      <div class="nav-item active" data-v="home" onclick="go('home')">🏠 Home</div>
+      <div class="nav-item" data-v="avatar" onclick="go('avatar')">🧍 Avatar 3D</div>
+      <div class="nav-item" onclick="openQuiz()">🎓 Pusat Kuis</div>
+      <div class="text-[11px] font-bold text-slate-500 px-3 pt-3">GAME 3D</div>
+      <div class="nav-item" data-v="football" onclick="go('football')">⚽ Football Manager</div>
+      <div class="nav-item" data-v="blaster" onclick="go('blaster')">🔫 Blaster Shot</div>
+      <div class="nav-item" data-v="carracing" onclick="go('carracing')">🏎️ Car Racing</div>
+      <div class="nav-item" data-v="motogp" onclick="go('motogp')">🏍️ Moto GP</div>
+    </aside>
 
-    <!-- PILIHAN GAME 3D -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <button onclick="start3D('football')" class="rbx-card p-4 text-left hover:border-emerald-500">
-        <div class="text-3xl">⚽</div>
-        <div class="font-bold mt-2">Football Manager</div>
-        <div class="text-xs text-slate-400">Stadion 3D & Formasi</div>
-      </button>
-      <button onclick="start3D('blaster')" class="rbx-card p-4 text-left hover:border-orange-500">
-        <div class="text-3xl">🔫</div>
-        <div class="font-bold mt-2">Blaster Shot</div>
-        <div class="text-xs text-slate-400">Stealth & Tembak</div>
-      </button>
-      <button onclick="start3D('car')" class="rbx-card p-4 text-left hover:border-blue-500">
-        <div class="text-3xl">🏎️</div>
-        <div class="font-bold mt-2">Car Racing</div>
-        <div class="text-xs text-slate-400">Sirkuit Tikungan 3D</div>
-      </button>
-      <button onclick="start3D('moto')" class="rbx-card p-4 text-left hover:border-red-500">
-        <div class="text-3xl">🏍️</div>
-        <div class="font-bold mt-2">Moto GP</div>
-        <div class="text-xs text-slate-400">Balap Motor 3D</div>
-      </button>
-    </div>
-
-    <!-- AREA CANVAS GAME 3D -->
-    <div id="game-panel" class="hidden rbx-card p-4 space-y-2">
-      <div class="flex justify-between items-center">
-        <h2 id="game-title" class="font-bold text-sm">Arena 3D</h2>
-        <button onclick="close3D()" class="text-xs px-3 py-1 rounded bg-rose-600 font-bold">Tutup</button>
-      </div>
-      <div id="game-canvas" class="w-full h-72 rounded-xl overflow-hidden bg-[#0f172a]"></div>
-    </div>
-  </main>
-
-  <!-- MODAL KUIS -->
-  <div id="quiz-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4">
-    <div class="rbx-card p-5 w-full max-w-md space-y-4">
-      <div class="flex justify-between items-center">
-        <span class="font-extrabold">🎓 Kuis Cepat</span>
-        <button onclick="closeQuiz()" class="text-slate-400">✕</button>
-      </div>
-      <div id="quiz-body" class="space-y-2"></div>
-    </div>
+    <!-- MAIN -->
+    <main class="flex-1 p-4 md:p-6 overflow-y-auto">
+      <section id="view-home" class="max-w-6xl mx-auto space-y-5"></section>
+      <section id="view-avatar" class="hidden max-w-6xl mx-auto space-y-4"></section>
+      <section id="view-football" class="hidden max-w-6xl mx-auto space-y-4"></section>
+      <section id="view-blaster" class="hidden max-w-6xl mx-auto space-y-4"></section>
+      <section id="view-carracing" class="hidden max-w-6xl mx-auto space-y-4"></section>
+      <section id="view-motogp" class="hidden max-w-6xl mx-auto space-y-4"></section>
+    </main>
   </div>
 
-  <!-- AUDIO MP3 (Ganti src dengan path file MP3 milikmu) -->
-  <audio id="siuu-audio" src="ronaldo siuu - QuickSounds.com.mp3"></audio>
+  <!-- MODAL KUIS & UMUM -->
+  <div id="quiz-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div id="quiz-body" class="rbx-card p-5 w-full max-w-xl max-h-[90vh] overflow-y-auto"></div>
+  </div>
+  <div id="app-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div id="app-modal-body" class="rbx-card p-5 w-full max-w-md max-h-[85vh] overflow-y-auto"></div>
+  </div>
+  <div id="toast" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
+
+  <audio id="siuu-audio" preload="auto" src="ronaldo siuu - QuickSounds.com.mp3"></audio>
 
   <script>
-    let coins = 350;
-    const soal = [
-      { q: 'IPAS: Proses tumbuhan membuat makanan dengan cahaya matahari disebut...', a: ['Fotosintesis', 'Respirasi', 'Transpirasi'], c: 0 },
-      { q: 'Matematika: Hasil dari 12 × 12 adalah...', a: ['124', '144', '164'], c: 1 },
-      { q: 'PAI: Rukun Islam yang pertama adalah...', a: ['Salat', 'Syahadat', 'Puasa'], c: 1 },
-      { q: 'B. Inggris: Past tense of "go" is...', a: ['Goed', 'Went', 'Gone'], c: 1 },
-      { q: 'B. Sunda: Basa Indonesia tina kecap "Cai" nyaéta...', a: ['Api', 'Air', 'Angin'], c: 1 }
-    ];
+  // === AUDIO & TOAST ===
+  let actx = null;
+  function tone(f, d=0.1, t='sine') {
+    if (state.muted) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = t; o.frequency.value = f; g.gain.value = 0.12;
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+    } catch(e){}
+  }
+  function toast(m) {
+    const d = document.createElement('div');
+    d.className = 'bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow';
+    d.textContent = m; document.getElementById('toast').appendChild(d);
+    setTimeout(() => d.remove(), 2500);
+  }
 
-    // 1. RENDER AVATAR 3D ROBLOX
-    (function initAvatar() {
-      const box = document.getElementById('avatar-box');
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x161922);
-      const cam = new THREE.PerspectiveCamera(45, box.clientWidth / box.clientHeight, 0.1, 50);
-      cam.position.set(0, 1.8, 4.5);
-      const ren = new THREE.WebGLRenderer({ antialias: true });
-      ren.setSize(box.clientWidth, box.clientHeight);
-      box.appendChild(ren.domElement);
-      scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+  // === 9 MAPEL & BANK SOAL ===
+  const SUBJECTS = [
+    {id:'ipas',n:'IPAS',i:'🔬'}, {id:'pai',n:'PAI',i:'🕌'}, {id:'inggris',n:'B. Inggris',i:'🇬🇧'},
+    {id:'arab',n:'B. Arab',i:'🌙'}, {id:'mtk',n:'Matematika',i:'📐'}, {id:'tahfiz',n:'Tahfiz',i:'📖'},
+    {id:'indo',n:'B. Indonesia',i:'🇮🇩'}, {id:'pancasila',n:'Pancasila',i:'🦅'}, {id:'sunda',n:'B. Sunda',i:'🎋'}
+  ];
+  const Q_SEED = {
+    ipas: [['Fotosintesis terjadi dengan bantuan...','Cahaya matahari','Angin','Air hujan',0],['Alat pernapasan ikan adalah...','Paru-paru','Insang','Kulit',1],['Planet terbesar di tata surya adalah...','Mars','Jupiter','Saturnus',1]],
+    pai: [['Rukun Islam pertama adalah...','Salat','Syahadat','Zakat',1],['Jumlah rakaat salat wajib sehari semalam...','15','17','19',1],['Malaikat penyampai wahyu adalah...','Jibril','Mikail','Israfil',0]],
+    inggris: [['Past tense of "go" is...','Goed','Went','Gone',1],['Opposite of "expensive" is...','Cheap','Big','Fast',0],['They ___ playing football now.','is','am','are',2]],
+    arab: [['Arti "كِتَابٌ" (Kitaabun) adalah...','Pena','Buku','Meja',1],['Bahasa Arab "Sekolah" adalah...','Madrasatun','Baitun','Masjidun',0],['Arti "شُكْرًا" (Syukran) adalah...','Maaf','Terima kasih','Permisi',1]],
+    mtk: [['Hasil 15 × 8 + 20 = ...','120','140','160',1],['Jika 3x + 7 = 22, nilai x = ...','4','5','6',1],['Luas persegi sisi 12 cm adalah...','48 cm²','144 cm²','124 cm²',1]],
+    tahfiz: [['Surah Al-Ikhlas terdiri dari...','3 ayat','4 ayat','5 ayat',1],['Surah ke-114 dalam Al-Qur\'an adalah...','Al-Falaq','An-Nas','Al-Ikhlas',1],['Ummul Qur\'an adalah sebutan untuk surah...','Al-Fatihah','Yasin','Al-Baqarah',0]],
+    indo: [['Kata baku yang benar adalah...','Apotik','Apotek','Apoték',1],['Baris 1-2 pada pantun disebut...','Isi','Sampiran','Tema',1],['Antonim kata "optimis" adalah...','Pesimis','Dinamis','Kritis',0]],
+    pancasila: [['Lambang sila ke-1 Pancasila adalah...','Rantai','Bintang','Beringin',1],['Hari Lahir Pancasila diperingati tanggal...','1 Juni','17 Agustus','1 Oktober',0],['Bhinneka Tunggal Ika artinya...','Berbeda tetap satu','Bersatu teguh','Maju bersama',0]],
+    sunda: [['Basa Indonesia tina "Cai" nyaéta...','Api','Air','Tanah',1],['Kecap "Hatur nuhun" hartina...','Maaf','Terima kasih','Permisi',1],['Alat musik awi ti Sunda nyaéta...','Angklung','Sasando','Gamelan',0]]
+  };
+  function getQuestions(sub, count) {
+    const base = Q_SEED[sub], res = [];
+    for (let i = 0; i < count; i++) {
+      const q = base[i % base.length];
+      res.push({ q: q[0], a: [q[1], q[2], q[3]], c: q[4] });
+    }
+    return res.sort(() => Math.random() - 0.5);
+  }
 
-      const avatar = new THREE.Group();
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), new THREE.MeshStandardMaterial({ color: 0xf5cba7 }));
-      head.position.y = 2.1;
-      const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.2, 0.6), new THREE.MeshStandardMaterial({ color: 0x2563eb }));
-      body.position.y = 1.05;
-      const legs = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.9, 0.55), new THREE.MeshStandardMaterial({ color: 0x1e3a8a }));
-      legs.position.y = 0.0;
-      avatar.add(head, body, legs);
-      scene.add(avatar);
+  // === KATALOG AVATAR, BLASTER (5 ARENA), MOBIL, MOTOR, 1000 PEMAIN ===
+  const AV = {
+    skins: [{id:'sk1',n:'Cerah',c:'#f5cba7',p:0},{id:'sk2',n:'Sawo Matang',c:'#d49a6a',p:0},{id:'sk3',n:'Roblox Yellow',c:'#f5cd30',p:100}],
+    shirts: [{id:'sh1',n:'Kaos Polos Biru',c:'#2563eb',p:0},{id:'sh2',n:'Jersey Garuda #7',c:'#dc2626',p:200},{id:'sh3',n:'Sweater Mint',c:'#10b981',p:150},{id:'sh4',n:'Hoodie Cyber',c:'#1e293b',p:250}],
+    pants: [{id:'pt1',n:'Jeans Biru',c:'#1e40af',p:0},{id:'pt2',n:'Cargo Hitam',c:'#1f2937',p:100},{id:'pt3',n:'Celana Bola',c:'#e2e8f0',p:120}],
+    shoes: [{id:'so1',n:'Sneakers Putih',c:'#f8fafc',p:0},{id:'so2',n:'Sepatu Bola',c:'#00b06f',p:150},{id:'so3',n:'Sepatu Emas',c:'#f59e0b',p:280}],
+    hair: [{id:'hr1',n:'Pendek Hitam',c:'#1e1b18',p:0},{id:'hr2',n:'Blonde Spiky',c:'#eab308',p:140},{id:'hr3',n:'Cyber Blue',c:'#06b6d4',p:200}],
+    faces: [{id:'fc1',n:'Senyum',t:'smile',p:0},{id:'fc2',n:'Keren',t:'cool',p:90},{id:'fc3',n:'Bintang',t:'star',p:180}],
+    acc: [{id:'ac0',n:'Kosong',t:'none',c:'#fff',p:0},{id:'ac1',n:'Topi Merah',t:'cap',c:'#ef4444',p:120},{id:'ac2',n:'Kacamata',t:'glasses',c:'#111827',p:150},{id:'ac3',n:'Mahkota Raja',t:'crown',c:'#f59e0b',p:400}]
+  };
 
-      function loop() {
-        requestAnimationFrame(loop);
-        avatar.rotation.y += 0.015;
-        ren.render(scene, cam);
+  const ARENAS = [
+    {id:'living_room',n:'🛋️ Ruang Tamu'}, {id:'office',n:'🏢 Gedung Kantor'},
+    {id:'street',n:'🛣️ Jalanan Kota'}, {id:'park',n:'🌳 Taman Kota'}, {id:'warehouse',n:'📦 Gudang'}
+  ];
+  const BLASTERS = [
+    {id:'bl1',n:'Pocket Jolt',dmg:35,rate:520,c:'#3b82f6',p:0},
+    {id:'bl2',n:'Strongarm',dmg:50,rate:360,c:'#2563eb',p:180},
+    {id:'bl3',n:'Hyperfire Auto',dmg:55,rate:160,c:'#ea580c',p:450},
+    {id:'bl4',n:'Titan Gatling',dmg:75,rate:120,c:'#10b981',p:900}
+  ];
+  const CARS = [
+    {id:'c1',n:'Apex Hatch',spd:70,bal:75,c:'#3b82f6',p:0},
+    {id:'c2',n:'Supra Drift',spd:85,bal:80,c:'#ef4444',p:280},
+    {id:'c3',n:'Hyperion F1',spd:100,bal:95,c:'#8b5cf6',p:750}
+  ];
+  const MOTOS = [
+    {id:'m1',n:'Ninja 250R',spd:72,bal:78,c:'#22c55e',p:0},
+    {id:'m2',n:'Panigale V4',spd:90,bal:85,c:'#dc2626',p:350},
+    {id:'m3',n:'GP-Proto #93',spd:100,bal:95,c:'#f97316',p:800}
+  ];
+  const VEH_ACC = [
+    {id:'va_tires',n:'Ban Racing Slick (+Balance)',p:120,spd:0,bal:12},
+    {id:'va_spoiler',n:'Spoiler Carbon (+Speed)',p:180,spd:10,bal:5},
+    {id:'va_kit',n:'Bodykit & Velg (+Speed)',p:220,spd:12,bal:4}
+  ];
+
+  // 1000 Pemain Samaran & 34 Tim AI
+  const STARS = [['K. Mbapee','ST',92],['E. Haalund','ST',91],['V. Juniour','LW',91],['J. Bellinghom','CAM',90],['C. Ronaldy','ST',88],['L. Messy','RW',89],['M. Saloh','RW',90],['M. Marselino','CAM',79],['J. Idzess','CB',80],['M. Paess','GK',81]];
+  const POS = ['GK','CB','LB','RB','CDM','CM','CAM','LW','RW','ST'];
+  const MARKET = (() => {
+    const arr = STARS.map((x,i)=>({id:'p'+i,n:x[0],pos:x[1],ovr:x[2],p:(x[2]-58)*15}));
+    const pre = ['Silva','Sant','Cost','Fern','Gom','Mart','Alv','Mull','Sane','Kubo','Son','Diaz','Enzo','Gakpo','Saka'];
+    for (let i = arr.length; i < 1000; i++) {
+      const ovr = 62 + (i * 17) % 25;
+      arr.push({id:'p'+i, n: String.fromCharCode(65+(i%22))+'. '+pre[i%pre.length]+(i%9), pos:POS[i%POS.length], ovr, p:(ovr-58)*12+40});
+    }
+    return arr;
+  })();
+  const AI_TEAMS = Array.from({length:34}, (_,i)=>({id:'ai'+i, n:'Club AI #'+(i+1), ovr:66+(i%20), p:0, w:0, d:0, l:0, pts:0}));
+
+  // === STATE ===
+  let state = {
+    coins: 350, muted: false,
+    av: {skin:'sk1',shirt:'sh1',pants:'pt1',shoes:'so1',hair:'hr1',face:'fc1',acc:'ac0',owned:['sk1','sk2','sh1','pt1','so1','hr1','fc1','ac0']},
+    fm: {
+      club:'Nusantara FC', form:'4-3-3', tactic:'balanced', md:1,
+      squad: Array.from({length:11},(_,i)=>({id:'s'+i,n:'Pemain '+(i+1),pos:POS[i%10],ovr:65})),
+      lineup: Array.from({length:11},(_,i)=>'s'+i),
+      league: [{id:'user',n:'Nusantara FC',ovr:65,p:0,w:0,d:0,l:0,pts:0}, ...AI_TEAMS]
+    },
+    bl: {eq:'bl1', arena:'living_room', owned:['bl1'], stage:1},
+    car: {eq:'c1', owned:['c1'], acc:[]},
+    moto: {eq:'m1', owned:['m1'], acc:[]}
+  };
+  try { const r = localStorage.getItem('eg3d_lite'); if(r) state = {...state, ...JSON.parse(r)}; } catch(e){}
+  function save() {
+    try { localStorage.setItem('eg3d_lite', JSON.stringify(state)); } catch(e){}
+    document.getElementById('ui-coins').textContent = state.coins;
+    document.getElementById('btn-mute').textContent = state.muted ? '🔇' : '🔊';
+  }
+
+  // === NAV & 3D CLEANUP ===
+  let stop3D = null, avRen = null, avAnim = null;
+  function clear3D() {
+    if (stop3D) { try{stop3D();}catch(e){} stop3D=null; }
+    if (avAnim) { cancelAnimationFrame(avAnim); avAnim=null; }
+    if (avRen) { try{avRen.dispose();}catch(e){} avRen=null; }
+  }
+  function go(v) {
+    tone(500, 0.05); clear3D();
+    document.getElementById('sb').classList.add('-translate-x-full');
+    document.querySelectorAll('.nav-item').forEach(e=>e.classList.toggle('active', e.dataset.v===v));
+    ['home','avatar','football','blaster','carracing','motogp'].forEach(k=>document.getElementById('view-'+k).classList.toggle('hidden', k!==v));
+    if(v==='home') renderHome();
+    if(v==='avatar') renderAvatar();
+    if(v==='football') renderFM();
+    if(v==='blaster') renderBlaster();
+    if(v==='carracing') renderVeh('car');
+    if(v==='motogp') renderVeh('moto');
+  }
+
+  // === AVATAR 3D ROBLOX ===
+  function mountAv(cid) {
+    const c = document.getElementById(cid); if(!c) return;
+    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x161922);
+    const cam = new THREE.PerspectiveCamera(42, (c.clientWidth||300)/(c.clientHeight||220), 0.1, 50);
+    cam.position.set(0, 2.2, 5.2); cam.lookAt(0, 1.6, 0);
+    avRen = new THREE.WebGLRenderer({antialias:true}); avRen.setSize(c.clientWidth||300, c.clientHeight||220);
+    c.innerHTML = ''; c.appendChild(avRen.domElement);
+    sc.add(new THREE.AmbientLight(0xffffff, 0.9));
+    const g = new THREE.Group();
+    const sk = (AV.skins.find(x=>x.id===state.av.skin)||AV.skins[0]).c;
+    const sh = (AV.shirts.find(x=>x.id===state.av.shirt)||AV.shirts[0]).c;
+    const pt = (AV.pants.find(x=>x.id===state.av.pants)||AV.pants[0]).c;
+    const so = (AV.shoes.find(x=>x.id===state.av.shoes)||AV.shoes[0]).c;
+    const hr = (AV.hair.find(x=>x.id===state.av.hair)||AV.hair[0]).c;
+    const ac = AV.acc.find(x=>x.id===state.av.acc)||AV.acc[0];
+
+    const add = (w,h,d,x,y,z,col) => { const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:col})); m.position.set(x,y,z); g.add(m); };
+    add(1.2,1.3,0.65, 0,1.65,0, sh); // torso
+    add(0.85,0.85,0.85, 0,2.78,0, sk); // head
+    add(0.45,1.2,0.5, -0.88,1.65,0, sk); add(0.45,1.2,0.5, 0.88,1.65,0, sk); // arms
+    add(0.54,0.95,0.58, -0.31,0.55,0, pt); add(0.54,0.95,0.58, 0.31,0.55,0, pt); // legs
+    add(0.56,0.28,0.68, -0.31,0,0.05, so); add(0.56,0.28,0.68, 0.31,0,0.05, so); // shoes
+    add(0.9,0.24,0.9, 0,3.25,0, hr); // hair
+    if(ac.t==='cap') add(0.92,0.28,1.1, 0,3.32,0.12, ac.c);
+    if(ac.t==='glasses') add(0.76,0.2,0.1, 0,2.82,0.45, ac.c);
+    if(ac.t==='crown') add(0.8,0.3,0.8, 0,3.45,0, ac.c);
+    sc.add(g);
+    const loop = () => { avAnim = requestAnimationFrame(loop); g.rotation.y += 0.015; avRen.render(sc, cam); };
+    loop();
+  }
+
+  // === HOME ===
+  function renderHome() {
+    document.getElementById('view-home').innerHTML = `
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 rbx-card p-5 space-y-3">
+          <span class="text-xs font-bold text-emerald-400">ROBLOX-STYLE EDUCATION GAMES</span>
+          <h1 class="text-2xl md:text-3xl font-black">Belajar 9 Mapel & Main 4 Game 3D!</h1>
+          <p class="text-xs md:text-sm text-slate-400">Jawab soal (5, 10, atau 15 soal) untuk koin, lalu beli pemain bola, blaster, mobil, motor & fashion avatar!</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openQuiz()" class="rbx-btn px-4 py-2 text-xs">🎓 Mulai Kuis Koin</button>
+            <button onclick="go('avatar')" class="px-4 py-2 rounded-xl bg-[#2a2f3d] text-xs font-bold">👕 Edit Avatar</button>
+          </div>
+        </div>
+        <div class="lg:col-span-4 rbx-card p-3">
+          <div class="text-xs font-bold text-slate-400 mb-1">Avatar 3D Kamu</div>
+          <div id="home-av" class="w-full h-48 rounded-xl bg-[#161922]"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        ${[['football','⚽','Football Manager','1000 Pemain & 34 Laga'],['blaster','🔫','Blaster Shot','5 Arena Prank Stealth'],['carracing','🏎️','Car Racing','Sirkuit Tikungan 3D'],['motogp','🏍️','Moto GP','Superbike Sirkuit 3D']].map(g=>`
+          <div onclick="go('${g[0]}')" class="rbx-card p-4 cursor-pointer hover:border-[#00b06f] space-y-2">
+            <div class="text-4xl">${g[1]}</div>
+            <div class="font-extrabold text-sm">${g[2]}</div>
+            <div class="text-xs text-slate-400">${g[3]}</div>
+            <div class="rbx-btn text-center py-1.5 text-xs">▶ Main</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    setTimeout(()=>mountAv('home-av'), 30);
+  }
+
+  // === KUIS MODAL ===
+  let qSess = null;
+  function openQuiz() {
+    document.getElementById('quiz-modal').classList.remove('hidden');
+    window._qSub = 'ipas';
+    document.getElementById('quiz-body').innerHTML = `
+      <div class="flex justify-between mb-3"><b class="text-base">🎓 Pilih Mapel & Mode Kuis</b><button onclick="closeQuiz()">✕</button></div>
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        ${SUBJECTS.map(s=>`<button onclick="window._qSub='${s.id}';document.querySelectorAll('.qs').forEach(b=>b.classList.remove('border-emerald-500'));this.classList.add('border-emerald-500')" class="qs p-2 rounded-xl bg-[#111216] border border-[#2a2e39] text-xs font-bold">${s.i} ${s.n}</button>`).join('')}
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="startQ(5)" class="p-3 rounded-xl bg-emerald-600 font-bold text-xs">⚡ Cepat (5)</button>
+        <button onclick="startQ(10)" class="p-3 rounded-xl bg-blue-600 font-bold text-xs">🔥 Menengah (10)</button>
+        <button onclick="startQ(15)" class="p-3 rounded-xl bg-amber-500 text-slate-900 font-bold text-xs">👑 Intens (15)</button>
+      </div>`;
+  }
+  function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+  function startQ(n) { qSess = {qs:getQuestions(window._qSub||'ipas',n), i:0, sc:0}; renderQ(); }
+  function renderQ() {
+    if (qSess.i >= qSess.qs.length) {
+      const pct = Math.round((qSess.sc/qSess.qs.length)*100), koin = qSess.sc * 20;
+      state.coins += koin; save();
+      if (pct >= 70 && !state.muted) document.getElementById('siuu-audio').play().catch(()=>{});
+      document.getElementById('quiz-body').innerHTML = `<div class="text-center space-y-3 py-3"><div class="text-4xl">🏆</div><h3 class="font-black text-xl">${pct>=70?'Skor Bagus! SIUUU!':'Selesai!'}</h3><p class="text-sm text-slate-400">Benar ${qSess.sc}/${qSess.qs.length} (+🪙 ${koin})</p><button onclick="closeQuiz()" class="rbx-btn px-5 py-2 text-xs">Tutup</button></div>`;
+      return;
+    }
+    const q = qSess.qs[qSess.i];
+    document.getElementById('quiz-body').innerHTML = `
+      <div class="text-xs text-slate-400 mb-2">Soal ${qSess.i+1} / ${qSess.qs.length}</div>
+      <p class="font-bold text-sm mb-3">${q.q}</p>
+      <div class="space-y-2">${q.a.map((o,idx)=>`<button onclick="ansQ(${idx})" class="w-full text-left p-3 rounded-xl bg-[#111216] hover:bg-[#232732] text-xs font-semibold">${o}</button>`).join('')}</div>`;
+  }
+  function ansQ(idx) { if(idx===qSess.qs[qSess.i].c){qSess.sc++; tone(800,0.1);} else tone(200,0.15,'sawtooth'); qSess.i++; renderQ(); }
+
+  // === AVATAR STUDIO ===
+  let avTab = 'shirts';
+  function renderAvatar() {
+    const keyMap = {skins:'skin',shirts:'shirt',pants:'pants',shoes:'shoes',hair:'hair',faces:'face',acc:'acc'};
+    const sk = keyMap[avTab];
+    document.getElementById('view-avatar').innerHTML = `
+      <h1 class="text-xl font-black">🧍 Avatar Studio 3D</h1>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 rbx-card p-3"><div id="st-av" class="w-full h-72 rounded-xl bg-[#161922]"></div></div>
+        <div class="lg:col-span-7 rbx-card p-4 space-y-3">
+          <div class="flex flex-wrap gap-1.5">
+            ${Object.keys(AV).map(k=>`<button onclick="avTab='${k}';renderAvatar()" class="px-3 py-1 rounded-lg text-xs font-bold ${avTab===k?'bg-[#00b06f]':'bg-[#111216] text-slate-400'}">${k.toUpperCase()}</button>`).join('')}
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            ${AV[avTab].map(it=>{
+              const owned = state.av.owned.includes(it.id)||it.p===0, eq = state.av[sk]===it.id;
+              return `<div class="p-3 rounded-xl bg-[#111216] border ${eq?'border-[#00b06f]':'border-[#2a2e39]'} space-y-2">
+                <div class="text-xs font-bold">${it.n}</div>
+                ${owned ? `<button onclick="state.av['${sk}']='${it.id}';save();renderAvatar()" class="w-full py-1 rounded bg-indigo-600 text-xs font-bold">${eq?'Dipakai':'Pakai'}</button>`
+                        : `<button onclick="if(state.coins<${it.p}){toast('Koin kurang!')}else{state.coins-=${it.p};state.av.owned.push('${it.id}');state.av['${sk}']='${it.id}';save();renderAvatar()}" class="w-full py-1 rounded bg-amber-500 text-slate-900 text-xs font-bold">🪙 ${it.p}</button>`}
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>`;
+    setTimeout(()=>mountAv('st-av'), 30);
+  }
+
+  // === FOOTBALL MANAGER 3D ===
+  let fmTab = 'squad', fmPage = 1, fmMatch = null;
+  function fmOVR() { return Math.round(state.fm.lineup.reduce((s,id)=>s+(state.fm.squad.find(p=>p.id===id)||state.fm.squad[0]).ovr,0)/11); }
+  function renderFM() {
+    document.getElementById('view-football').innerHTML = `
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div><h1 class="text-xl font-black">⚽ ${state.fm.club} (OVR ${fmOVR()})</h1><div class="text-xs text-slate-400">Pekan ${state.fm.md}/34</div></div>
+        <div class="flex gap-2">
+          <button onclick="fmTab='squad';renderFM()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#232732]">Formasi</button>
+          <button onclick="fmTab='market';renderFM()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#232732]">Bursa (1000)</button>
+          <button onclick="fmTab='league';renderFM()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#232732]">Klasemen</button>
+          <button onclick="startFM3D()" class="rbx-btn px-4 py-1.5 text-xs">▶ Mainkan Laga</button>
+        </div>
+      </div>
+      <div id="fm-box"></div>`;
+    const box = document.getElementById('fm-box');
+    if (fmTab === 'squad') {
+      const coords = [[50,86],[18,68],[38,70],[62,70],[82,68],[25,48],[50,52],[75,48],[20,22],[50,16],[80,22]];
+      box.innerHTML = `<div class="rbx-card p-4 space-y-3">
+        <div class="flex gap-2">
+          <button onclick="state.fm.tactic='defensive';save();renderFM()" class="px-3 py-1 rounded text-xs font-bold ${state.fm.tactic==='defensive'?'bg-indigo-600':'bg-[#111216]'}">🛡️ Bertahan</button>
+          <button onclick="state.fm.tactic='balanced';save();renderFM()" class="px-3 py-1 rounded text-xs font-bold ${state.fm.tactic==='balanced'?'bg-indigo-600':'bg-[#111216]'}">⚖️ Seimbang</button>
+          <button onclick="state.fm.tactic='attacking';save();renderFM()" class="px-3 py-1 rounded text-xs font-bold ${state.fm.tactic==='attacking'?'bg-indigo-600':'bg-[#111216]'}">⚔️ Menyerang</button>
+        </div>
+        <div class="relative w-full h-80 rounded-xl bg-emerald-800 border-2 border-emerald-500/40">
+          ${coords.map((c,idx)=>{
+            const p = state.fm.squad.find(x=>x.id===state.fm.lineup[idx])||state.fm.squad[0];
+            return `<div class="pitch-slot" style="left:${c[0]}%;top:${c[1]}%" onclick="pickSlot(${idx})"><div class="w-9 h-9 rounded-full bg-[#191b22] border border-emerald-400 flex items-center justify-center text-xs font-black">${p.ovr}</div><div class="text-[10px] bg-black/70 px-1 rounded">${p.n}</div></div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    } else if (fmTab === 'market') {
+      const slice = MARKET.slice((fmPage-1)*18, fmPage*18);
+      box.innerHTML = `<div class="rbx-card p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          ${slice.map(p=>`<div class="p-2.5 rounded-xl bg-[#111216] flex justify-between items-center text-xs">
+            <div><b>${p.n}</b> <span class="text-emerald-400">(${p.pos} ${p.ovr})</span></div>
+            <button onclick="if(state.coins<${p.p}){toast('Koin kurang!')}else{state.coins-=${p.p};state.fm.squad.push(MARKET.find(x=>x.id==='${p.id}'));save();toast('Pemain dibeli!');renderFM()}" class="px-2.5 py-1 rounded bg-amber-500 text-slate-900 font-bold">🪙 ${p.p}</button>
+          </div>`).join('')}
+        </div>
+        <div class="flex justify-center gap-2 text-xs">
+          <button onclick="if(fmPage>1){fmPage--;renderFM()}" class="px-3 py-1 bg-[#232732] rounded">Prev</button>
+          <span>Hal ${fmPage}/56</span>
+          <button onclick="if(fmPage<56){fmPage++;renderFM()}" class="px-3 py-1 bg-[#232732] rounded">Next</button>
+        </div>
+      </div>`;
+    } else if (fmTab === 'league') {
+      const sorted = state.fm.league.slice().sort((a,b)=>b.pts-a.pts);
+      box.innerHTML = `<div class="rbx-card p-4 overflow-x-auto"><table class="w-full text-xs text-left">
+        <tr><th>#</th><th>Klub</th><th>M</th><th>Poin</th></tr>
+        ${sorted.map((t,i)=>`<tr class="${t.id==='user'?'text-emerald-400 font-bold':''}"><td>${i+1}</td><td>${t.n}</td><td>${t.p}</td><td>${t.pts}</td></tr>`).join('')}
+      </table></div>`;
+    } else if (fmTab === 'match') {
+      box.innerHTML = `<div class="rbx-card p-4 space-y-3">
+        <div class="flex justify-between items-center text-sm font-black">
+          <span>${state.fm.club} <span id="fms-u">0</span> - <span id="fms-o">0</span> ${fmMatch.opp.n}</span>
+          <div class="flex gap-1 text-xs">
+            <button onclick="fmMatch.t='defensive';toast('Bertahan!')" class="px-2 py-1 bg-[#232732] rounded">🛡️</button>
+            <button onclick="fmMatch.t='balanced';toast('Seimbang!')" class="px-2 py-1 bg-[#232732] rounded">⚖️</button>
+            <button onclick="fmMatch.t='attacking';toast('Menyerang!')" class="px-2 py-1 bg-[#232732] rounded">⚔️</button>
+          </div>
+        </div>
+        <div id="fm-3d" class="w-full h-72 rounded-xl bg-[#0b1220]"></div>
+      </div>`;
+      runFM3D();
+    }
+  }
+  function pickSlot(idx) {
+    document.getElementById('app-modal').classList.remove('hidden');
+    document.getElementById('app-modal-body').innerHTML = `<h3 class="font-bold mb-2">Pilih Pemain</h3><div class="space-y-1 max-h-64 overflow-y-auto">${state.fm.squad.map(p=>`<button onclick="state.fm.lineup[${idx}]='${p.id}';save();document.getElementById('app-modal').classList.add('hidden');renderFM()" class="w-full text-left p-2 bg-[#111216] rounded text-xs">${p.n} (${p.pos} ${p.ovr})</button>`).join('')}</div>`;
+  }
+  function startFM3D() {
+    clear3D(); fmTab='match';
+    fmMatch = {opp: state.fm.league[1 + (state.fm.md%34)], u:0, o:0, min:0, t:state.fm.tactic};
+    renderFM();
+  }
+  function runFM3D() {
+    const c = document.getElementById('fm-3d'); if(!c) return;
+    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0b1220);
+    const cam = new THREE.PerspectiveCamera(45, c.clientWidth/c.clientHeight, 0.1, 150); cam.position.set(0,18,22); cam.lookAt(0,0,0);
+    const ren = new THREE.WebGLRenderer({antialias:true}); ren.setSize(c.clientWidth, c.clientHeight); c.innerHTML=''; c.appendChild(ren.domElement);
+    sc.add(new THREE.AmbientLight(0xffffff, 0.9));
+    const pitch = new THREE.Mesh(new THREE.BoxGeometry(32,0.4,20), new THREE.MeshStandardMaterial({color:0x16a34a})); sc.add(pitch);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.4,12,12), new THREE.MeshStandardMaterial({color:0xffffff})); ball.position.y=0.4; sc.add(ball);
+    const pls = Array.from({length:22},(_,i)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(0.6,1.2,0.5),new THREE.MeshStandardMaterial({color:i<11?0x10b981:0xef4444})); m.position.set((i<11?-12:12)+(i%4)*2,0.6,((i%5)-2)*3); sc.add(m); return m; });
+    let bv = 0.15, bz = 0.09, aid;
+    const tm = setInterval(()=>{
+      fmMatch.min += 5;
+      if(Math.random()<0.15) { fmMatch.u++; tone(700,0.15); } else if(Math.random()<0.12) fmMatch.o++;
+      const eu=document.getElementById('fms-u'), eo=document.getElementById('fms-o');
+      if(eu) eu.textContent=fmMatch.u; if(eo) eo.textContent=fmMatch.o;
+      if(fmMatch.min>=90) { clearInterval(tm); state.fm.md++; const u=state.fm.league[0]; u.p++; u.pts+=(fmMatch.u>fmMatch.o?3:fmMatch.u===fmMatch.o?1:0); save(); toast('Laga Selesai!'); }
+    }, 500);
+    const loop = () => {
+      aid = requestAnimationFrame(loop);
+      ball.position.x += bv; ball.position.z += bz;
+      if(Math.abs(ball.position.x)>14) bv*=-1; if(Math.abs(ball.position.z)>8) bz*=-1;
+      pls.forEach((m,i)=>{ const sh=i<11?(fmMatch.t==='attacking'?3:fmMatch.t==='defensive'?-3:0):0; m.position.x += ((i<11?-6:6)+sh - m.position.x)*0.01; });
+      ren.render(sc, cam);
+    };
+    loop();
+    stop3D = () => { clearInterval(tm); cancelAnimationFrame(aid); ren.dispose(); };
+  }
+
+  // === BLASTER SHOT 3D (5 ARENA + STEALTH PRANK) ===
+  function renderBlaster() {
+    document.getElementById('view-blaster').innerHTML = `
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <h1 class="text-xl font-black">🔫 Blaster Shot 3D (Stage ${state.bl.stage})</h1>
+        <div class="flex flex-wrap gap-1.5">
+          ${ARENAS.map(a=>`<button onclick="state.bl.arena='${a.id}';save();renderBlaster()" class="px-2.5 py-1 rounded-lg text-xs font-bold ${state.bl.arena===a.id?'bg-[#00b06f]':'bg-[#232732]'}">${a.n}</button>`).join('')}
+        </div>
+      </div>
+      <div class="rbx-card p-3 space-y-2">
+        <div class="flex justify-between text-xs font-bold"><span id="bl-hp">❤️ HP: 100</span><span id="bl-st">🛡️ SEMBUNYI</span></div>
+        <div id="bl-3d" class="w-full h-80 rounded-xl bg-[#161922] touch-btn cursor-crosshair"></div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          ${BLASTERS.map(b=> state.bl.owned.includes(b.id)
+            ? `<button onclick="state.bl.eq='${b.id}';save();renderBlaster()" class="px-3 py-1 rounded text-xs font-bold ${state.bl.eq===b.id?'bg-indigo-600':'bg-[#232732]'}">${b.n}</button>`
+            : `<button onclick="if(state.coins<${b.p}){toast('Koin kurang!')}else{state.coins-=${b.p};state.bl.owned.push('${b.id}');state.bl.eq='${b.id}';save();renderBlaster()}" class="px-3 py-1 rounded bg-amber-500 text-slate-900 text-xs font-bold">${b.n} (🪙${b.p})</button>`
+          ).join('')}
+        </div>
+      </div>`;
+    setTimeout(runBlaster3D, 30);
+  }
+  function runBlaster3D() {
+    clear3D();
+    const c = document.getElementById('bl-3d'); if(!c) return;
+    const sc = new THREE.Scene();
+    const cols = {living_room:0xfef3c7, office:0xe2e8f0, street:0x38bdf8, park:0x7dd3fc, warehouse:0x1e293b};
+    sc.background = new THREE.Color(cols[state.bl.arena]||0x38bdf8);
+    const cam = new THREE.PerspectiveCamera(55, c.clientWidth/c.clientHeight, 0.1, 100);
+    cam.position.set(0, 1.0, 8.5);
+    const ren = new THREE.WebGLRenderer({antialias:true}); ren.setSize(c.clientWidth, c.clientHeight); c.innerHTML=''; c.appendChild(ren.domElement);
+    sc.add(new THREE.AmbientLight(0xffffff, 0.9));
+
+    const fCol = state.bl.arena==='living_room'?0xb45309:state.bl.arena==='park'?0x16a34a:state.bl.arena==='office'?0xcbd5e1:0x1e293b;
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(50,50), new THREE.MeshStandardMaterial({color:fCol})); fl.rotation.x=-Math.PI/2; sc.add(fl);
+    const cov = new THREE.Mesh(new THREE.BoxGeometry(4,1.5,1.2), new THREE.MeshStandardMaterial({color:state.bl.arena==='living_room'?0x0f766e:0xd97706})); cov.position.set(0,0.75,7); sc.add(cov);
+
+    const npcs = Array.from({length:3},(_,i)=>{
+      const g = new THREE.Group();
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.9,1.2,0.5), new THREE.MeshStandardMaterial({color:0x3b82f6})); b.position.y=1.1;
+      const h = new THREE.Mesh(new THREE.BoxGeometry(0.6,0.6,0.6), new THREE.MeshStandardMaterial({color:0xf5cba7})); h.position.y=2.0;
+      const ind = new THREE.Mesh(new THREE.SphereGeometry(0.2,8,8), new THREE.MeshStandardMaterial({color:0x22c55e})); ind.position.y=2.6;
+      g.add(b,h,ind); g.position.set((i-1)*3.5, 0, -5); sc.add(g);
+      return {g, ind, hp:70, watch:false, t:60+i*40};
+    });
+
+    let peek=false, hp=100, lastS=0, aim={x:0,y:0}, darts=[], aid;
+    const eq = BLASTERS.find(b=>b.id===state.bl.eq)||BLASTERS[0];
+    ren.domElement.addEventListener('pointerdown', e=>{ peek=true; const r=ren.domElement.getBoundingClientRect(); aim.x=((e.clientX-r.left)/r.width)*2-1; aim.y=-((e.clientY-r.top)/r.height)*2+1; });
+    window.addEventListener('pointerup', ()=>peek=false);
+
+    const loop = () => {
+      aid = requestAnimationFrame(loop);
+      cam.position.y += ((peek?2.35:1.0) - cam.position.y)*0.2;
+      cam.lookAt(aim.x*3, peek?1.8+aim.y:1.5, -5);
+      const st = document.getElementById('bl-st');
+      if(st) st.textContent = peek ? (npcs.some(n=>n.watch)?'🚨 KETAUAN!':'🔫 MENEMBAK') : '🛡️ SEMBUNYI';
+
+      if(peek && performance.now()-lastS > eq.rate) {
+        lastS=performance.now(); tone(650,0.06,'square');
+        const rc=new THREE.Raycaster(); rc.setFromCamera(aim,cam);
+        const dm=new THREE.Mesh(new THREE.SphereGeometry(0.12), new THREE.MeshStandardMaterial({color:0xf97316}));
+        dm.position.copy(cam.position); sc.add(dm);
+        darts.push({m:dm, v:rc.ray.direction.clone().multiplyScalar(0.7)});
       }
-      loop();
-    })();
-
-    // 2. SISTEM KUIS + SOUND EFFECT MP3
-    let qIdx = 0, score = 0;
-    function openQuiz() {
-      qIdx = 0; score = 0;
-      document.getElementById('quiz-modal').classList.remove('hidden');
-      renderSoal();
-    }
-    function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
-    function renderSoal() {
-      const body = document.getElementById('quiz-body');
-      if (qIdx >= soal.length) {
-        const earned = score * 20;
-        coins += earned;
-        document.getElementById('coins').textContent = coins;
-        if (score >= 4) document.getElementById('siuu-audio').play().catch(() => {});
-        body.innerHTML = `<p class="text-sm font-bold">Selesai! Benar ${score}/${soal.length} (+${earned} Koin)</p>
-          <button onclick="closeQuiz()" class="rbx-btn w-full py-2 text-xs">Tutup</button>`;
-        return;
+      npcs.forEach(n=>{
+        n.t--; if(n.t<=0){ n.watch=!n.watch; n.t=90; n.ind.material.color.setHex(n.watch?0xef4444:0x22c55e); }
+        if(n.watch && peek && Math.random()<0.03) { hp-=15; tone(200,0.1,'sawtooth'); const he=document.getElementById('bl-hp'); if(he) he.textContent='❤️ HP: '+Math.max(0,hp); if(hp<=0){toast('Tertembak balik!'); runBlaster3D();} }
+      });
+      for(let i=darts.length-1;i>=0;i--){
+        darts[i].m.position.add(darts[i].v);
+        for(let j=npcs.length-1;j>=0;j--){
+          if(darts[i].m.position.distanceTo(npcs[j].g.position.clone().add(new THREE.Vector3(0,1.4,0)))<1.1){
+            npcs[j].hp-=eq.dmg; tone(950,0.08); sc.remove(darts[i].m); darts.splice(i,1);
+            if(npcs[j].hp<=0){ sc.remove(npcs[j].g); npcs.splice(j,1); if(!npcs.length){state.bl.stage++;save();toast('Stage Clear!');renderBlaster();} }
+            break;
+          }
+        }
       }
-      const item = soal[qIdx];
-      body.innerHTML = `<p class="text-sm font-semibold">${item.q}</p>` +
-        item.a.map((opt, i) => `<button onclick="jawab(${i})" class="w-full text-left p-2.5 rounded-lg bg-[#111216] hover:bg-[#232732] text-xs">${opt}</button>`).join('');
-    }
-    function jawab(i) {
-      if (i === soal[qIdx].c) score++;
-      qIdx++;
-      renderSoal();
+      ren.render(sc, cam);
+    };
+    loop();
+    stop3D = () => { cancelAnimationFrame(aid); ren.dispose(); };
+  }
+
+  // === CAR RACING & MOTO GP 3D (SIRKUIT TIKUNGAN) ===
+  function renderVeh(mode) {
+    const isCar = mode==='car', list = isCar?CARS:MOTOS, st = isCar?state.car:state.moto;
+    document.getElementById('view-'+(isCar?'carracing':'motogp')).innerHTML = `
+      <h1 class="text-xl font-black">${isCar?'🏎️ Car Racing 3D':'🏍️ Moto GP 3D'} — Sirkuit Tikungan</h1>
+      <div class="rbx-card p-3 space-y-2">
+        <div id="${mode}-3d" class="w-full h-72 rounded-xl bg-[#161922]"></div>
+        <div class="flex justify-between gap-2">
+          <div class="flex gap-2"><button id="${mode}-l" class="touch-btn px-4 py-2 bg-[#232732] rounded-xl font-bold">◀</button><button id="${mode}-r" class="touch-btn px-4 py-2 bg-[#232732] rounded-xl font-bold">▶</button></div>
+          <button id="${mode}-g" class="touch-btn px-6 py-2 rbx-btn text-xs">GAS 🚀</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5 pt-2">
+          ${list.map(v=> st.owned.includes(v.id)
+            ? `<button onclick="state['${mode}'].eq='${v.id}';save();renderVeh('${mode}')" class="px-3 py-1 rounded text-xs font-bold ${st.eq===v.id?'bg-indigo-600':'bg-[#232732]'}">${v.n}</button>`
+            : `<button onclick="if(state.coins<${v.p}){toast('Koin kurang!')}else{state.coins-=${v.p};state['${mode}'].owned.push('${v.id}');state['${mode}'].eq='${v.id}';save();renderVeh('${mode}')}" class="px-3 py-1 rounded bg-amber-500 text-slate-900 text-xs font-bold">${v.n} (🪙${v.p})</button>`
+          ).join('')}
+          ${VEH_ACC.map(a=> st.acc.includes(a.id)
+            ? `<span class="px-2 py-1 rounded bg-emerald-600/30 text-emerald-400 text-xs">${a.n} ✓</span>`
+            : `<button onclick="if(state.coins<${a.p}){toast('Koin kurang!')}else{state.coins-=${a.p};state['${mode}'].acc.push('${a.id}');save();renderVeh('${mode}')}" class="px-2 py-1 rounded bg-[#232732] text-amber-400 text-xs">${a.n} 🪙${a.p}</button>`
+          ).join('')}
+        </div>
+      </div>`;
+    setTimeout(()=>runVeh3D(mode), 30);
+  }
+  function runVeh3D(mode) {
+    clear3D();
+    const c = document.getElementById(mode+'-3d'); if(!c) return;
+    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x60a5fa);
+    const cam = new THREE.PerspectiveCamera(58, c.clientWidth/c.clientHeight, 0.1, 200);
+    const ren = new THREE.WebGLRenderer({antialias:true}); ren.setSize(c.clientWidth, c.clientHeight); c.innerHTML=''; c.appendChild(ren.domElement);
+    sc.add(new THREE.AmbientLight(0xffffff, 0.9));
+    const gr = new THREE.Mesh(new THREE.PlaneGeometry(250,250), new THREE.MeshStandardMaterial({color:0x15803d})); gr.rotation.x=-Math.PI/2; sc.add(gr);
+
+    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,40),new THREE.Vector3(40,0,30),new THREE.Vector3(45,0,-20),new THREE.Vector3(0,0,-45),new THREE.Vector3(-42,0,-15),new THREE.Vector3(-35,0,30)], true);
+    const pts = curve.getSpacedPoints(150);
+    for(let i=0;i<pts.length-1;i++){
+      const seg=new THREE.Mesh(new THREE.BoxGeometry(11,0.15,pts[i].distanceTo(pts[i+1])+0.3), new THREE.MeshStandardMaterial({color:0x1e293b}));
+      seg.position.copy(pts[i]).lerp(pts[i+1],0.5); seg.lookAt(pts[i+1]); sc.add(seg);
     }
 
-    // 3. DEMO ARENA GAME 3D
-    let gameAnim = null, gameRen = null;
-    function close3D() {
-      if (gameAnim) cancelAnimationFrame(gameAnim);
-      if (gameRen) gameRen.dispose();
-      document.getElementById('game-panel').classList.add('hidden');
-    }
-    function start3D(mode) {
-      close3D();
-      document.getElementById('game-panel').classList.remove('hidden');
-      document.getElementById('game-title').textContent = 'Mode 3D: ' + mode.toUpperCase();
-      const box = document.getElementById('game-canvas');
-      box.innerHTML = '';
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x0b1220);
-      const cam = new THREE.PerspectiveCamera(50, box.clientWidth / box.clientHeight, 0.1, 100);
-      cam.position.set(0, 6, 10); cam.lookAt(0, 0, 0);
-      gameRen = new THREE.WebGLRenderer({ antialias: true });
-      gameRen.setSize(box.clientWidth, box.clientHeight);
-      box.appendChild(gameRen.domElement);
-      scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const st = mode==='car'?state.car:state.moto;
+    const spec = (mode==='car'?CARS:MOTOS).find(x=>x.id===st.eq);
+    const pm = new THREE.Mesh(new THREE.BoxGeometry(mode==='car'?1.6:0.5, 0.6, mode==='car'?3:1.8), new THREE.MeshStandardMaterial({color:spec.c}));
+    pm.position.y = 0.4; sc.add(pm);
 
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 14), new THREE.MeshStandardMaterial({ color: mode === 'football' ? 0x16a34a : 0x334155 }));
-      floor.rotation.x = -Math.PI / 2;
-      scene.add(floor);
-      const obj = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.8, 2.2), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
-      obj.position.y = 0.5;
-      scene.add(obj);
+    let t=0, spd=0, lat=0, keys={l:false,r:false,g:false}, aid;
+    const bind=(id,k)=>{ const b=document.getElementById(id); if(b){b.onpointerdown=()=>keys[k]=true; b.onpointerup=()=>keys[k]=false;} };
+    bind(mode+'-l','l'); bind(mode+'-r','r'); bind(mode+'-g','g');
+    const kd=e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.l=true;if(e.key==='ArrowRight'||e.key==='d')keys.r=true;if(e.key==='ArrowUp'||e.key==='w')keys.g=true;};
+    const ku=e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.l=false;if(e.key==='ArrowRight'||e.key==='d')keys.r=false;if(e.key==='ArrowUp'||e.key==='w')keys.g=false;};
+    window.addEventListener('keydown',kd); window.addEventListener('keyup',ku);
 
-      let t = 0;
-      function loop() {
-        gameAnim = requestAnimationFrame(loop);
-        t += 0.03;
-        obj.position.x = Math.sin(t) * 4;
-        obj.rotation.y = t;
-        gameRen.render(scene, cam);
-      }
-      loop();
-    }
+    const loop = () => {
+      aid = requestAnimationFrame(loop);
+      spd = keys.g ? Math.min(0.003, spd+0.0001) : Math.max(0, spd-0.00005);
+      if(keys.l) lat = Math.max(-4, lat-0.12); if(keys.r) lat = Math.min(4, lat+0.12);
+      t = (t + spd) % 1;
+      const p = curve.getPointAt(t), tan = curve.getTangentAt(t).normalize();
+      const right = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0,1,0)).normalize();
+      pm.position.copy(p).addScaledVector(right, lat); pm.position.y=0.4;
+      pm.lookAt(pm.position.clone().add(tan));
+      if(mode==='moto') pm.rotation.z = keys.l?0.35:keys.r?-0.35:0;
+      cam.position.lerp(pm.position.clone().addScaledVector(tan,-8).add(new THREE.Vector3(0,4,0)), 0.15);
+      cam.lookAt(pm.position.clone().addScaledVector(tan,4));
+      ren.render(sc, cam);
+    };
+    loop();
+    stop3D = () => { cancelAnimationFrame(aid); window.removeEventListener('keydown',kd); window.removeEventListener('keyup',ku); ren.dispose(); };
+  }
+
+  window.onload = () => { save(); go('home'); };
   </script>
 </body>
 </html>
